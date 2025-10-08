@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.MenuCompat
+import android.content.SharedPreferences
 
 class MainActivity : AppCompatActivity() {
     
@@ -39,9 +40,35 @@ class MainActivity : AppCompatActivity() {
     private var mTieScore = 0
     private var mGoFirst = TicTacToeGame.HUMAN_PLAYER
     
+    // Persistence
+    private lateinit var mPrefs: SharedPreferences
+    
+    // Keys for SharedPreferences
+    companion object {
+        private const val PREFS_NAME = "ttt_prefs"
+        private const val KEY_HUMAN_SCORE = "human_score"
+        private const val KEY_COMPUTER_SCORE = "computer_score"
+        private const val KEY_TIE_SCORE = "tie_score"
+        private const val KEY_DIFFICULTY = "difficulty"
+        private const val KEY_SAVED_BOARD_STATE = "saved_board_state"
+        private const val KEY_SAVED_GAME_OVER = "saved_game_over"
+        private const val KEY_SAVED_IS_COMPUTER_TURN = "saved_is_computer_turn"
+        private const val KEY_SAVED_GO_FIRST = "saved_go_first"
+        private const val KEY_HAS_SAVED_GAME = "has_saved_game"
+        
+        // Keys for savedInstanceState
+        private const val KEY_BOARD_STATE = "board_state"
+        private const val KEY_GAME_OVER = "game_over"
+        private const val KEY_IS_COMPUTER_TURN = "is_computer_turn"
+        private const val KEY_GO_FIRST = "go_first"
+    }
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        
+        // Initialize SharedPreferences
+        mPrefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
         
         // Setup custom toolbar
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
@@ -60,8 +87,22 @@ class MainActivity : AppCompatActivity() {
         // Initialize UI elements
         initializeViews()
         
-        // Start new game
-        startNewGame()
+        // Restore scores from SharedPreferences
+        restoreScores()
+        
+        // Restore difficulty from SharedPreferences
+        restoreDifficulty()
+        
+        // Check if we need to restore game state from rotation
+        if (savedInstanceState != null) {
+            restoreGameState(savedInstanceState)
+        } else if (hasSavedGame()) {
+            // Restore saved game from previous session
+            restoreSavedGame()
+        } else {
+            // Start new game only if not restoring state
+            startNewGame()
+        }
     }
     
     private fun initializeViews() {
@@ -92,6 +133,9 @@ class MainActivity : AppCompatActivity() {
         mGame.clearBoard()
         mGameOver = false
         mIsComputerTurn = false
+        
+        // Clear saved game state when starting new game
+        clearSavedGame()
         
         // Refresh the board view
         mBoardView.invalidate()
@@ -183,6 +227,31 @@ class MainActivity : AppCompatActivity() {
         mTieScoreTextView.text = mTieScore.toString()
     }
     
+    private fun updateGameStatus() {
+        // Update game status text based on current state
+        val winner = mGame.checkForWinner()
+        when (winner) {
+            TicTacToeGame.NO_WINNER -> {
+                if (mGameOver) {
+                    mInfoTextView.text = getString(R.string.game_over)
+                } else if (mIsComputerTurn) {
+                    mInfoTextView.text = getString(R.string.turn_computer)
+                } else {
+                    mInfoTextView.text = getString(R.string.turn_human)
+                }
+            }
+            TicTacToeGame.HUMAN_WINS -> {
+                mInfoTextView.text = getString(R.string.result_human_wins)
+            }
+            TicTacToeGame.COMPUTER_WINS -> {
+                mInfoTextView.text = getString(R.string.result_computer_wins)
+            }
+            TicTacToeGame.TIE -> {
+                mInfoTextView.text = getString(R.string.result_tie)
+            }
+        }
+    }
+    
     override fun onPause() {
         super.onPause()
         // Release sound resources
@@ -230,6 +299,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 
                 mGame.setDifficultyLevel(selectedLevel)
+                saveDifficulty() // Save to SharedPreferences
                 
                 val message = getString(R.string.difficulty_changed, levels[which])
                 Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
@@ -264,6 +334,7 @@ class MainActivity : AppCompatActivity() {
         val menuItems = arrayOf(
             "🔄 ${getString(R.string.new_game)}",
             "⚙️ ${getString(R.string.difficulty)}",
+            "🔢 ${getString(R.string.reset_scores)}",
             "ℹ️ ${getString(R.string.about)}",
             "❌ ${getString(R.string.quit)}"
         )
@@ -282,11 +353,182 @@ class MainActivity : AppCompatActivity() {
                         startNewGame()
                     }
                     1 -> showDifficultyDialog()
-                    2 -> showAboutDialog()
-                    3 -> showQuitDialog()
+                    2 -> resetScores()
+                    3 -> showAboutDialog()
+                    4 -> showQuitDialog()
                 }
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+    
+    // Persistence methods for rotation and app lifecycle
+    
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        
+        // Save current game state
+        outState.putCharArray(KEY_BOARD_STATE, mGame.getBoardState())
+        outState.putBoolean(KEY_GAME_OVER, mGameOver)
+        outState.putBoolean(KEY_IS_COMPUTER_TURN, mIsComputerTurn)
+        outState.putChar(KEY_GO_FIRST, mGoFirst)
+    }
+    
+    private fun restoreGameState(savedInstanceState: Bundle) {
+        // Restore game state from saved bundle
+        val boardState = savedInstanceState.getCharArray(KEY_BOARD_STATE)
+        mGameOver = savedInstanceState.getBoolean(KEY_GAME_OVER, false)
+        mIsComputerTurn = savedInstanceState.getBoolean(KEY_IS_COMPUTER_TURN, false)
+        mGoFirst = savedInstanceState.getChar(KEY_GO_FIRST, TicTacToeGame.HUMAN_PLAYER)
+        
+        // Restore board state
+        if (boardState != null) {
+            mGame.setBoardState(boardState)
+        }
+        
+        // Update UI
+        mBoardView.invalidate()
+        updateGameStatus()
+        updateScoreDisplay()
+        
+        // If it was computer's turn when rotated, resume computer move
+        if (mIsComputerTurn && !mGameOver) {
+            mInfoTextView.text = getString(R.string.turn_computer)
+            // Delay computer move to allow UI to settle
+            mHandler.postDelayed({
+                if (!isFinishing && !isDestroyed && mIsComputerTurn && !mGameOver) {
+                    val computerMove = mGame.getComputerMove()
+                    if (computerMove != -1) {
+                        setMove(computerMove, TicTacToeGame.COMPUTER_PLAYER)
+                    }
+                    mIsComputerTurn = false
+                }
+            }, 1000)
+        }
+    }
+    
+    private fun restoreScores() {
+        // Restore scores from SharedPreferences
+        mHumanScore = mPrefs.getInt(KEY_HUMAN_SCORE, 0)
+        mComputerScore = mPrefs.getInt(KEY_COMPUTER_SCORE, 0)
+        mTieScore = mPrefs.getInt(KEY_TIE_SCORE, 0)
+        updateScoreDisplay()
+    }
+    
+    private fun restoreDifficulty() {
+        // Restore difficulty from SharedPreferences
+        val difficultyOrdinal = mPrefs.getInt(KEY_DIFFICULTY, TicTacToeGame.DifficultyLevel.HARDER.ordinal)
+        val difficulty = TicTacToeGame.DifficultyLevel.values()[difficultyOrdinal]
+        mGame.setDifficultyLevel(difficulty)
+    }
+    
+    private fun saveScores() {
+        // Save scores to SharedPreferences
+        val editor = mPrefs.edit()
+        editor.putInt(KEY_HUMAN_SCORE, mHumanScore)
+        editor.putInt(KEY_COMPUTER_SCORE, mComputerScore)
+        editor.putInt(KEY_TIE_SCORE, mTieScore)
+        editor.apply()
+    }
+    
+    private fun saveDifficulty() {
+        // Save difficulty to SharedPreferences
+        val editor = mPrefs.edit()
+        editor.putInt(KEY_DIFFICULTY, mGame.getDifficultyLevel().ordinal)
+        editor.apply()
+    }
+    
+    fun resetScores() {
+        // Reset all scores to zero
+        mHumanScore = 0
+        mComputerScore = 0
+        mTieScore = 0
+        updateScoreDisplay()
+        saveScores()
+        
+        Toast.makeText(this, "Scores reset!", Toast.LENGTH_SHORT).show()
+    }
+    
+    override fun onStop() {
+        super.onStop()
+        // Save scores and current game state when app goes to background
+        saveScores()
+        saveDifficulty()
+        saveCurrentGame()
+    }
+    
+    private fun hasSavedGame(): Boolean {
+        return mPrefs.getBoolean(KEY_HAS_SAVED_GAME, false)
+    }
+    
+    private fun saveCurrentGame() {
+        // Save current game state to SharedPreferences
+        val editor = mPrefs.edit()
+        
+        // Convert board state to string for storage
+        val boardState = mGame.getBoardState()
+        val boardString = boardState.joinToString("")
+        
+        editor.putString(KEY_SAVED_BOARD_STATE, boardString)
+        editor.putBoolean(KEY_SAVED_GAME_OVER, mGameOver)
+        editor.putBoolean(KEY_SAVED_IS_COMPUTER_TURN, mIsComputerTurn)
+        editor.putString(KEY_SAVED_GO_FIRST, mGoFirst.toString())
+        
+        // Only save if there's an actual game in progress (not a fresh board)
+        val hasGameInProgress = boardState.any { it != TicTacToeGame.OPEN_SPOT }
+        editor.putBoolean(KEY_HAS_SAVED_GAME, hasGameInProgress)
+        
+        editor.apply()
+    }
+    
+    private fun restoreSavedGame() {
+        try {
+            // Restore game state from SharedPreferences
+            val boardString = mPrefs.getString(KEY_SAVED_BOARD_STATE, "")
+            mGameOver = mPrefs.getBoolean(KEY_SAVED_GAME_OVER, false)
+            mIsComputerTurn = mPrefs.getBoolean(KEY_SAVED_IS_COMPUTER_TURN, false)
+            val goFirstString = mPrefs.getString(KEY_SAVED_GO_FIRST, TicTacToeGame.HUMAN_PLAYER.toString())
+            mGoFirst = goFirstString?.get(0) ?: TicTacToeGame.HUMAN_PLAYER
+            
+            // Restore board state
+            if (!boardString.isNullOrEmpty() && boardString.length == 9) {
+                val boardState = boardString.toCharArray()
+                mGame.setBoardState(boardState)
+            }
+            
+            // Update UI
+            mBoardView.invalidate()
+            updateGameStatus()
+            updateScoreDisplay()
+            
+            // Show restoration message
+            Toast.makeText(this, "Game restored", Toast.LENGTH_SHORT).show()
+            
+            // If it was computer's turn when saved, resume computer move
+            if (mIsComputerTurn && !mGameOver) {
+                mInfoTextView.text = getString(R.string.turn_computer)
+                // Delay computer move to allow UI to settle
+                mHandler.postDelayed({
+                    if (!isFinishing && !isDestroyed && mIsComputerTurn && !mGameOver) {
+                        val computerMove = mGame.getComputerMove()
+                        if (computerMove != -1) {
+                            setMove(computerMove, TicTacToeGame.COMPUTER_PLAYER)
+                        }
+                        mIsComputerTurn = false
+                    }
+                }, 1000)
+            }
+        } catch (e: Exception) {
+            // If restoration fails, start new game
+            e.printStackTrace()
+            startNewGame()
+        }
+    }
+    
+    private fun clearSavedGame() {
+        // Clear saved game state
+        val editor = mPrefs.edit()
+        editor.putBoolean(KEY_HAS_SAVED_GAME, false)
+        editor.apply()
     }
 }

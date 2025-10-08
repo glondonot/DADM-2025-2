@@ -28,14 +28,21 @@
     <string name="no">No</string>
     
     <!-- About Dialog -->
-    <string name="about_title">About Tic Tac Toe</string>
-    <string name="about_text">Tic Tac Toe for Android\n\nA classic game reimagined for mobile devices.\n\nDeveloped by: Your Name\nVersion: 1.0\n\nEnjoy playing!</string>
+    <string name="about_title">Tic Tac Toe</string>
+    <string name="about_text">Tic Tac Toe Project for Android\n\nDeveloped by: Gabriel Alejandro Londoño Tobon\nVersion: 0.4\n\</string>
     
     <!-- Score Labels -->
     <string name="human_label">Human</string>
     <string name="ties_label">Ties</string>
     <string name="android_label">Android</string>
+    <string name="scores_title">Scores</string>
+    <string name="human_prefix">You:</string>
+    <string name="computer_prefix">Android:</string>
+    <string name="ties_prefix">Ties:</string>
     
     <!-- Game Status -->
     <string name="game_over">Game Over</string>
+    
+    <!-- Menu Options -->
+    <string name="reset_scores">Reset Scores</string>
 </resources>

@@ -222,4 +222,13 @@ class TicTacToeGame {
     fun getDifficultyLevel(): DifficultyLevel {
         return difficultyLevel
     }
+    
+    /**
+     * Set the board state (used for restoring saved games)
+     */
+    fun setBoardState(newBoard: CharArray) {
+        if (newBoard.size == BOARD_SIZE) {
+            System.arraycopy(newBoard, 0, board, 0, BOARD_SIZE)
+        }
+    }
 }

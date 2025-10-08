@@ -1,0 +1,99 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build Debug APK",
+			"type": "shell",
+			"command": "./gradlew assembleDebug",
+			"problemMatcher": [
+				"$gradle"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Build Release APK",
+			"type": "shell",
+			"command": "./gradlew assembleRelease",
+			"problemMatcher": [
+				"$gradle"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Clean Project",
+			"type": "shell",
+			"command": "./gradlew clean",
+			"problemMatcher": [
+				"$gradle"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Install Debug APK",
+			"type": "shell",
+			"command": "./gradlew installDebug",
+			"problemMatcher": [
+				"$gradle"
+			],
+			"group": "build",
+			"dependsOn": "Build Debug APK"
+		},
+		{
+			"label": "Run Tests",
+			"type": "shell",
+			"command": "./gradlew test",
+			"problemMatcher": [
+				"$gradle"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Start Emulator",
+			"type": "shell",
+			"command": "emulator -avd Pixel_9a",
+			"isBackground": true,
+			"group": "build",
+			"presentation": {
+				"echo": true,
+				"reveal": "silent",
+				"focus": false,
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Install and Launch App",
+			"type": "shell",
+			"command": "./gradlew installDebug && adb shell am start -n com.glondonot.tictactoe/.MainActivity",
+			"problemMatcher": [
+				"$gradle"
+			],
+			"group": "build",
+			"dependsOn": "Build Debug APK"
+		},
+		{
+			"label": "Build and Run (Hot Deploy)",
+			"type": "shell",
+			"command": "./gradlew assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk && adb shell am start -n com.glondonot.tictactoe/.MainActivity",
+			"problemMatcher": [
+				"$gradle"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Watch and Deploy",
+			"type": "shell",
+			"command": "./gradlew --continuous assembleDebug",
+			"isBackground": true,
+			"problemMatcher": [
+				"$gradle"
+			],
+			"group": "build",
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "new"
+			}
+		}
+	]
+}

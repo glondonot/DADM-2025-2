@@ -19,5 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Tic Tac Toe"
+rootProject.name = "SQLiteStoring"
 include(":app")
+ 

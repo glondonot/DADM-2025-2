@@ -1,48 +1,45 @@
 <resources>
-    <string name="app_name">Tic Tac Toe</string>
+    <string name="app_name">Lugares Cercanos</string>
     
-    <!-- Game Messages -->
-    <string name="first_human">Your turn!</string>
-    <string name="turn_human">Your turn.</string>
-    <string name="turn_computer">Android\'s turn.</string>
-    <string name="result_human_wins">You won!</string>
-    <string name="result_computer_wins">Android won!</string>
-    <string name="result_tie">It\'s a tie!</string>
+    <!-- Pantalla Principal -->
+    <string name="main_title">Lugares Cercanos</string>
+    <string name="refresh">Refrescar</string>
+    <string name="settings">Configuración</string>
+    <string name="my_location">Mi ubicación</string>
+    <string name="view_list">Ver Lista</string>
+    <string name="view_map">Ver Mapa</string>
     
-    <!-- Menu Items -->
-    <string name="new_game">New Game</string>
-    <string name="difficulty">Difficulty</string>
-    <string name="about">About</string>
-    <string name="quit">Quit</string>
+    <!-- Permisos -->
+    <string name="permission_title">Permisos de ubicación</string>
+    <string name="permission_description">Esta aplicación necesita acceder a tu ubicación para mostrarte lugares cercanos en el mapa.</string>
+    <string name="grant_permissions">Otorgar permisos</string>
     
-    <!-- Difficulty Levels -->
-    <string name="difficulty_easy">Easy</string>
-    <string name="difficulty_harder">Harder</string>
-    <string name="difficulty_expert">Expert</string>
-    <string name="difficulty_choose">Choose difficulty</string>
-    <string name="difficulty_changed">Difficulty set to %1$s</string>
+    <!-- Configuración -->
+    <string name="config_title">Configuración</string>
+    <string name="search_radius">Radio de búsqueda</string>
+    <string name="place_type">Tipo de lugar</string>
+    <string name="save_and_apply">Guardar y Aplicar</string>
+    <string name="close">Cerrar</string>
     
-    <!-- Dialog Messages -->
-    <string name="quit_question">Are you sure you want to quit?</string>
-    <string name="yes">Yes</string>
-    <string name="no">No</string>
+    <!-- Lugares -->
+    <string name="places_found">%d lugares encontrados</string>
+    <string name="no_places_found">No se encontraron lugares cercanos</string>
+    <string name="no_places_hint">Intenta aumentar el radio de búsqueda</string>
     
-    <!-- About Dialog -->
-    <string name="about_title">Tic Tac Toe</string>
-    <string name="about_text">Tic Tac Toe Project for Android\n\nDeveloped by: Gabriel Alejandro Londoño Tobon\nVersion: 0.4\n\</string>
+    <!-- Mensajes -->
+    <string name="getting_location">Obteniendo ubicación…</string>
+    <string name="location_disabled">Por favor, activa el GPS en tu dispositivo</string>
+    <string name="location_error">No se pudo obtener la ubicación</string>
+    <string name="search_error">Error al buscar lugares: %s</string>
     
-    <!-- Score Labels -->
-    <string name="human_label">Human</string>
-    <string name="ties_label">Ties</string>
-    <string name="android_label">Android</string>
-    <string name="scores_title">Scores</string>
-    <string name="human_prefix">You:</string>
-    <string name="computer_prefix">Android:</string>
-    <string name="ties_prefix">Ties:</string>
-    
-    <!-- Game Status -->
-    <string name="game_over">Game Over</string>
-    
-    <!-- Menu Options -->
-    <string name="reset_scores">Reset Scores</string>
+    <!-- Tipos de Lugares -->
+    <string name="place_all">Todos</string>
+    <string name="place_hospital">Hospital</string>
+    <string name="place_tourist">Atracción Turística</string>
+    <string name="place_restaurant">Restaurante</string>
+    <string name="place_park">Parque</string>
+    <string name="place_museum">Museo</string>
+    <string name="place_mall">Centro Comercial</string>
+    <string name="place_gas">Gasolinera</string>
+    <string name="place_pharmacy">Farmacia</string>
 </resources>

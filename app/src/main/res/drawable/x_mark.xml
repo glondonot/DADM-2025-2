@@ -8,7 +8,7 @@
     <!-- X Shape -->
     <path
         android:pathData="M20,20 L80,80 M80,20 L20,80"
-        android:strokeColor="#FF1744"
+        android:strokeColor="@color/x_mark_color"
         android:strokeWidth="8"
         android:strokeLineCap="round" />
         

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Mode Specific Colors -->
+    
+    <!-- Background Colors for Dark Mode -->
+    <color name="background">#121212</color>
+    <color name="background_light">#1E1E1E</color>
+    <color name="surface">#1E1E1E</color>
+    
+    <!-- Text Colors for Dark Mode -->
+    <color name="text_primary">#E0E0E0</color>
+    <color name="text_secondary">#AAAAAA</color>
+    <color name="text_hint">#757575</color>
+    
+    <!-- Board Colors for Dark Mode -->
+    <color name="board_background">#1E1E1E</color>
+    <color name="board_line">#90CAF9</color>
+    
+    <!-- Card Colors for Dark Mode -->
+    <color name="card_background">#2C2C2C</color>
+    <color name="card_border">#424242</color>
+    
+    <!-- Divider for Dark Mode -->
+    <color name="divider">#424242</color>
+</resources>

@@ -49,7 +49,7 @@ class BoardView @JvmOverloads constructor(
     private fun initialize() {
         // Setup paint for grid lines
         mLinePaint.apply {
-            color = ContextCompat.getColor(context, android.R.color.black)
+            color = ContextCompat.getColor(context, R.color.board_line)
             strokeWidth = GRID_WIDTH
             style = Paint.Style.STROKE
         }

@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/{gameId} {
+      // Permitir leer todas las partidas
+      allow read: if request.auth != null;
+      
+      // Permitir crear partida solo si el usuario está autenticado
+      // y establece su propio uid como creatorUid
+      allow create: if request.auth != null 
+                    && request.resource.data.status == 'waiting'
+                    && request.resource.data.creatorUid == request.auth.uid;
+      
+      // Permitir unirse a partida
+      allow update: if request.auth != null
+                    && (
+                      // Unirse: joinerUid está vacío y status es 'waiting'
+                      (resource.data.status == 'waiting' 
+                       && resource.data.get('joinerUid', null) == null
+                       && request.resource.data.joinerUid == request.auth.uid
+                       && request.resource.data.status == 'playing')
+                      ||
+                      // Actualizar jugada: es tu turno
+                      (resource.data.status == 'playing'
+                       && (
+                         (resource.data.currentTurn == 'X' && resource.data.playerX == request.auth.uid)
+                         || (resource.data.currentTurn == 'O' && resource.data.playerO == request.auth.uid)
+                       ))
+                      ||
+                      // Actualizar status a finished/aborted
+                      (request.resource.data.status in ['finished', 'aborted']
+                       && (resource.data.creatorUid == request.auth.uid 
+                           || resource.data.get('joinerUid', null) == request.auth.uid))
+                    );
+      
+      // Permitir eliminar solo si eres el creador y está en 'waiting'
+      allow delete: if request.auth != null
+                    && resource.data.status == 'waiting'
+                    && resource.data.creatorUid == request.auth.uid;
+    }
+  }
+}

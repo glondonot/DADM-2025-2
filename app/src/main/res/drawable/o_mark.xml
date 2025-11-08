@@ -8,7 +8,7 @@
     <!-- O Shape -->
     <path
         android:pathData="M50,50 m-25,0 a25,25 0,1,1 50,0 a25,25 0,1,1 -50,0"
-        android:strokeColor="#2196F3"
+        android:strokeColor="@color/o_mark_color"
         android:strokeWidth="8"
         android:fillType="evenOdd" />
         

@@ -1,4 +1,4 @@
-package com.glondonot.tictactoe
+package com.glondonot.webservices
 
 import org.junit.Test
 

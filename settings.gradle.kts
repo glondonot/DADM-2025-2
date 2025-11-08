@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Tic Tac Toe"
+rootProject.name = "Webservices"
 include(":app")
